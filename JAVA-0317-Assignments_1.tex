@@ -1,0 +1,89 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{xeCJK}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{url}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{Design and Implementation of an Advanced Terminal-Based Login Management System in Java\\
+}
+
+\author{\IEEEauthorblockN{Cheng-Hsu Tsai}
+\IEEEauthorblockA{\textit{Dept. of Computer Science and Information Engineering} \\
+\textit{National Penghu University of Science and Technology}\\
+Penghu, Taiwan}
+}
+
+\maketitle
+
+\begin{abstract}
+This paper presents the comprehensive development and theoretical analysis of an advanced terminal-based login management system utilizing the Java programming language. Building upon fundamental Object-Oriented Programming (OOP) paradigms, the system is designed to provide a robust, secure, and scalable application environment. The implementation strictly adheres to core OOP principles, including encapsulation for data protection, inheritance for hierarchical classification, and polymorphism for dynamic method resolution. Furthermore, the system integrates Java Collections for dynamic memory management and employs sophisticated exception handling architectures to gracefully mitigate runtime anomalies. Execution results provide empirical evidence of the system's operational stability, demonstrating successful authentication processes, dynamic user registration, and resilient error recovery mechanisms.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Java, Object-Oriented Programming, Exception Handling, Encapsulation, Polymorphism, Access Control
+\end{IEEEkeywords}
+
+\section{Introduction}
+In modern software engineering, the design of secure and maintainable authentication systems is a foundational requirement. While graphical user interfaces (GUIs) dominate user interactions, terminal-based applications remain essential for understanding system-level state management, control flows, and standard input/output operations. The primary objective of this project is to construct a fully functional login management system that extends beyond basic procedural scripts. 
+
+This assignment serves as a practical vehicle to explore and implement object-oriented programming concepts in Java. By abstracting user entities into programmable objects, the system demonstrates how real-world logic can be translated into code. The resulting application manages multiple user accounts in a volatile memory structure, enforcing strict access controls and preventing critical application failures through proactive runtime error mitigation.
+
+\section{Theoretical Framework and System Architecture}
+The structural integrity of the application relies on the systematic application of four core OOP methodologies. These principles ensure that the system is not only functional but also secure and easily extensible.
+
+\subsection{Encapsulation and Access Modifiers}
+Encapsulation is the mechanism of bundling the data (variables) and the code acting on the data (methods) together as a single unit, shielding it from external interference. In this system, sensitive attributes such as \texttt{username} and \texttt{password} within the \texttt{User} class are declared with the \texttt{private} access modifier. This strict encapsulation mandates that external classes cannot arbitrarily modify these credentials. Instead, controlled interaction is facilitated through public methods, such as \texttt{getUsername()} and \texttt{checkPassword()}, which validate input before granting access or returning state information.
+
+\subsection{Inheritance Hierarchies}
+Inheritance promotes code reusability and establishes a logical hierarchy among objects. The system defines an abstract base class, \texttt{Person}, which encapsulates the generalized \texttt{name} attribute utilizing the \texttt{protected} modifier. This allows inherited classes to access the attribute while keeping it hidden from the global scope. The \texttt{User} class extends \texttt{Person}, inheriting its fundamental characteristics while introducing authentication-specific properties. To handle distinct privilege levels, an \texttt{AdminUser} class further extends \texttt{User}, demonstrating a multi-level inheritance tree that accurately models varying user authorities.
+
+\subsection{Polymorphism and Dynamic Method Dispatch}
+Polymorphism allows objects of different classes to be treated as objects of a common superclass. The most prominent implementation in this system is the \texttt{showRoleInfo()} method. Declared as an abstract method in the \texttt{Person} class, it forces all subclasses to provide their specific implementation. Using the \texttt{@Override} annotation, the \texttt{User} class outputs a "Standard User" designation, whereas the \texttt{AdminUser} class outputs an "[ADMINISTRATOR]" designation. During runtime, Java employs Dynamic Method Dispatch to determine the exact type of the object instantiated in the memory and invokes the corresponding overridden method, enhancing the system's flexibility.
+
+\subsection{Dynamic Data Management via Collections}
+Traditional static arrays require predefined sizes, which is highly inefficient for user management systems where the number of registrants is variable. To address this, the Java \texttt{ArrayList} collection framework is deployed. The \texttt{ArrayList<User>} acts as an in-memory, dynamically resizing database that seamlessly accommodates new \texttt{User} or \texttt{AdminUser} objects via the \texttt{add()} method, and facilitates rapid iteration during the authentication phase.
+
+\section{Exception Handling Architecture}
+A robust application must anticipate and manage abnormal execution states. The system implements a comprehensive exception-handling architecture using custom error definitions and the \texttt{try-catch-finally} paradigm.
+
+\subsection{Custom Exception Design}
+Standard Java exceptions are often too generalized for specific business logic. Therefore, domain-specific exceptions, \texttt{LoginFailedException} and \texttt{UserAlreadyExistsException}, were engineered by extending the base \texttt{Exception} class. This allows the system to throw highly descriptive errors that accurately reflect the state of the application.
+
+\subsection{Control Flow of Error Mitigation}
+The \texttt{authenticate} method utilizes the \texttt{throws} keyword to delegate error handling to the caller. When a user inputs incorrect credentials, the method deliberately throws a \texttt{LoginFailedException}. In the main execution loop, a \texttt{try} block monitors the authentication attempt. If an exception is detected, the \texttt{catch} block intercepts the control flow, preventing a fatal JVM crash, and outputs a sanitized error message to the terminal. Crucially, a \texttt{finally} block is appended to ensure that systemic logging (e.g., "[System: Login attempt logged]") is executed unconditionally, regardless of whether the authentication succeeded or failed.
+
+\section{Execution Results and Analysis}
+The application was compiled and executed within a standard terminal emulator. A series of sequential operations were performed to validate the architectural requirements. Fig. \ref{fig:screenshot} illustrates the complete execution trace, which is thoroughly analyzed below.
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=0.45\textwidth]{screenshot.png}}
+\caption{Terminal execution trace demonstrating normal operations, polymorphic outputs, and exception handling.}
+\label{fig:screenshot}
+\end{figure}
+
+\subsection{Scenario A: Administrator Authentication}
+The system initializes with a pre-populated administrative account. In the first operation, the user inputs the credentials \texttt{admin} and \texttt{admin123}. The system successfully iterates through the \texttt{ArrayList}, verifies the password, and invokes the \texttt{showRoleInfo()} method. The output explicitly states \texttt{Role: [ADMINISTRATOR] | Name: System Admin}, verifying that dynamic method dispatch successfully identified the object as an \texttt{AdminUser}. The \texttt{finally} block subsequently outputs the system log.
+
+\subsection{Scenario B: Dynamic User Registration}
+To test data mutability, a new user is registered. The terminal prompts for a real name ("alexen"), a username ("alexen\_vlt"), and a password ("09082438"). The system first validates that the username does not exist (avoiding the \texttt{UserAlreadyExistsException}), instantiates a new \texttt{User} object, and appends it to the \texttt{ArrayList}. The \texttt{finally} block confirms the completion of the registration process.
+
+\subsection{Scenario C: Standard User Authentication}
+Following registration, an authentication attempt is made using the newly created credentials (\texttt{alexen\_vlt}). The login is successful. Unlike Scenario A, the polymorphic \texttt{showRoleInfo()} method correctly identifies the instance as a standard \texttt{User}, outputting \texttt{Role: Standard User | Name: alexen}. This confirms the successful implementation of class inheritance and encapsulation.
+
+\subsection{Scenario D: Exception Triggering and Recovery}
+The final test evaluates the system's resilience against invalid inputs. An attempt is made to log in with the correct username (\texttt{alexen\_vlt}) but an incorrect password (\texttt{1234}). The \texttt{checkPassword()} method evaluates to false, causing the system to deliberately throw a \texttt{LoginFailedException}. The \texttt{catch} block immediately intercepts the exception, displaying \texttt{Error: Incorrect password.} without terminating the program. The system remains active, returning to the main menu, and the \texttt{finally} block logs the failed attempt, proving the effectiveness of the error recovery architecture.
+
+\section{Conclusion}
+The design and implementation of this advanced terminal-based login system successfully synthesize critical Object-Oriented Programming principles with robust error management techniques. By rigorously enforcing encapsulation, leveraging inheritance and polymorphism for scalable class structures, and utilizing precise exception handling paradigms, the software achieves a high degree of stability. The execution results validate the theoretical models, demonstrating a resilient application capable of managing dynamic data states while gracefully recovering from runtime anomalies. This framework provides a solid foundation for future integrations, such as persistent database connectivity and cryptographic password hashing.
+
+\end{document}
